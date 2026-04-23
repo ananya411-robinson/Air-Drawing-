@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Air Draw</title>
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+<!-- Virtual Cursor for Hand Tracking -->
+<div id="hand-cursor"></div>
+
+<!-- Left Sidebar Toolbar -->
+<div id="ui-panel">
+  <h3>Air Draw ✨</h3>
+  
+  <div class="tool-section">
+    <h4>Colors</h4>
+    <div class="grid-layout">
+        <div class="color-btn active" style="background-color: black;" data-color="black"></div>
+        <div class="color-btn" style="background-color: red;" data-color="red"></div>
+        <div class="color-btn" style="background-color: blue;" data-color="blue"></div>
+        <div class="color-btn" style="background-color: green;" data-color="green"></div>
+        <div class="custom-color-wrapper">
+          <input type="color" id="colorPicker" value="#000000" title="Custom Color">
+        </div>
+    </div>
+  </div>
+
+  <div class="tool-section">
+    <h4>Size</h4>
+    <input type="range" id="sizeSlider" min="2" max="40" value="10">
+    <div id="sizeValue">Brush size: 10px</div>
+  </div>
+
+  <div class="tool-section">
+    <h4>Tools</h4>
+    <div class="grid-layout tools-grid">
+        <div class="tool-btn action-btn draw active" data-tool="draw">✏️ Draw</div>
+        <div class="tool-btn action-btn eraser" data-tool="eraser">🧽 Erase</div>
+        <div class="tool-btn action-btn rect" data-tool="rectangle">⬜ Rect</div>
+        <div class="tool-btn action-btn circle" data-tool="circle">⭕ Circle</div>
+        <div class="tool-btn action-btn clear" data-tool="clear">🗑️ Clear</div>
+        <div class="tool-btn action-btn savepdf" id="savePdf" data-tool="savepdf">💾 PDF</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Workspace -->
+<div id="workspace">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="canvas"></canvas>
+  <canvas id="overlay-canvas"></canvas>
+</div>
+
+<!-- MediaPipe Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1620248257/drawing_utils.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Custom Script -->
+<script src="script.js"></script>
+
+</body>
+</html>
