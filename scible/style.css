@@ -27,7 +27,7 @@ body, html {
   transform: scaleX(-1);
 }
 
-#canvas, #overlay-canvas {
+#canvas, #overlay-canvas, .stamped-drawing {
   position: absolute;
   top: 0;
   left: 0;
@@ -38,6 +38,7 @@ body, html {
 }
 #canvas { z-index: 2; }
 #overlay-canvas { z-index: 3; }
+.stamped-drawing { z-index: 1; }
 
 #ui-panel {
   position: absolute;

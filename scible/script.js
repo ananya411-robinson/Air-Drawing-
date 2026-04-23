@@ -23,6 +23,7 @@ let videoW = 640;
 let videoH = 480;
 
 let systemActive = true;
+let hasDrawn = false;
 
 function isFingerExtended(landmarks, tipIdx, pipIdx) {
     const wrist = landmarks[0];
@@ -77,6 +78,11 @@ const toolBtns = document.querySelectorAll(".tool-btn");
 function selectTool(t) {
   if (t === "clear") {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasDrawn = false;
+
+    // Additionally clear all hovering placed 3D stamps
+    document.querySelectorAll('.stamped-drawing').forEach(s => s.remove());
+
     const btn = document.querySelector(`.tool-btn[data-tool="clear"]`);
     btn.classList.add("active");
     setTimeout(() => btn.classList.remove("active"), 200);
@@ -98,6 +104,28 @@ function selectTool(t) {
   updateSizeLabel();
 }
 toolBtns.forEach(b => b.addEventListener("click", () => selectTool(b.dataset.tool)));
+
+function stampCanvas() {
+    if (!hasDrawn) return;
+    
+    logDiagnostic("Feature Locked: Stamped onto background!");
+
+    const stamp = document.createElement("img");
+    stamp.src = canvas.toDataURL("image/png");
+    stamp.className = "stamped-drawing";
+    
+    const hX = window.hologramX || 0;
+    const hY = window.hologramY || 0;
+    const rX = window.hologramRotX || 0; 
+    const rY = window.hologramRotY || 0;
+    const s = window.hologramScale || 1;
+    
+    stamp.style.transform = `perspective(1000px) translate3d(${hX}px, ${hY}px, 0) rotateX(${rX}deg) rotateY(${rY}deg) scale(${s}) scaleX(-1)`;
+    document.body.appendChild(stamp);
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasDrawn = false;
+}
 
 // Tracking Setup
 let lastHoveredElement = null;
@@ -177,7 +205,11 @@ function onResults(results) {
   
   const extendedCount = (extendedFingers[1]?1:0) + (extendedFingers[2]?1:0) + (extendedFingers[3]?1:0) + (extendedFingers[4]?1:0);
   
+  // SPATIAL STICKER STAMPING LOGIC
   if (extendedCount === 0 && extendedFingers[0]) {
+      if (!systemActive) {
+          stampCanvas(); // Transition out of Hologram mode spawns a sticker in the background!
+      }
       systemActive = true;
       logDiagnostic("Tracking ACTIVE! ✨ (Thumbs Up)");
   } else if (extendedCount >= 4) {
@@ -187,7 +219,7 @@ function onResults(results) {
       logDiagnostic("Tracking ACTIVE! ✨ (Ready)");
   }
 
-  // Draw the net-like structure (skeleton) requested
+  // Draw the net-like structure (skeleton)
   if (typeof drawConnectors !== 'undefined' && typeof drawLandmarks !== 'undefined') {
       overlayCtx.save();
       const netColor = systemActive ? '#00E676' : '#FF1744'; // Green if active, Red if paused
@@ -236,6 +268,8 @@ function onResults(results) {
 
       const rotateX = (screenY / winH - 0.5) * -50; 
       const rotateY = (screenX / winW - 0.5) * 50; 
+      window.hologramRotX = rotateX;
+      window.hologramRotY = rotateY;
 
       const handSize = Math.hypot((landmarks[9].x - landmarks[0].x) * winW, (landmarks[9].y - landmarks[0].y) * winH);
       const targetScale = Math.max(0.4, Math.min(3, handSize / 150)); 
@@ -277,6 +311,8 @@ function onResults(results) {
       canvas.style.transform = `scaleX(-1)`;
       window.hologramX = 0;
       window.hologramY = 0;
+      window.hologramRotX = 0;
+      window.hologramRotY = 0;
       window.hologramScale = 1;
   }
 
@@ -340,6 +376,7 @@ function onResults(results) {
       ctx.lineJoin = "round";
       
       if (currentTool === "draw" || currentTool === "eraser") {
+          hasDrawn = true;
           ctx.beginPath();
           ctx.moveTo(prevX, prevY);
           ctx.lineTo(drawX, drawY);
@@ -354,6 +391,7 @@ function onResults(results) {
           prevX = drawX;
           prevY = drawY;
       } else if (currentTool === "rectangle" || currentTool === "circle") {
+          hasDrawn = true;
           if (shapeBackup) ctx.putImageData(shapeBackup, 0, 0);
           ctx.globalCompositeOperation = "source-over";
           ctx.strokeStyle = currentColor;
