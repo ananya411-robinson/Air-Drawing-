@@ -1,49 +1,38 @@
-# Air Draw ✨
+# Air Draw
 
-**Draw on screen with just your index finger — no mouse, no keyboard, no touchscreen.**
-
-Air Draw uses your webcam and real-time hand tracking so people who can't easily type or use a mouse can still draw, sketch, and save their work. Everything runs in the browser.
-
----
+Draw on the screen using only your index finger and a webcam. I built this for people who find it hard to use a keyboard or mouse. All hand tracking runs in the browser, so no video leaves your computer.
 
 ## Features
 
-- **Hand-tracked drawing** — your index fingertip becomes a virtual cursor; pinch to draw.
-- **Touch-free toolbar** — hover the cursor over a tool and pinch to select it.
-- **Tools** — freehand draw, eraser, rectangle, circle, clear canvas.
-- **Colors** — 4 presets (black, red, blue, green) plus a custom color picker.
-- **Adjustable brush/eraser size** — 2 px to 40 px.
-- **Export to PDF** — saves your drawing as `air-drawing.pdf` (mirroring from the webcam view is corrected automatically).
-- **Hologram stamping (experimental)** — stamp a finished drawing onto the scene as a floating 3D layer that can be positioned, rotated, and scaled.
-- **Private by design** — hand tracking runs locally in your browser; no video is uploaded anywhere.
+* Your index fingertip controls a cursor on screen. Pinch your thumb and index finger to draw.
+* Hover over a toolbar button and pinch to select it, so no mouse is needed.
+* Tools: pen, eraser, rectangle, circle and clear.
+* Four preset colors plus a custom color picker.
+* Brush and eraser size from 2 px to 40 px.
+* Save the drawing as a PDF (`air-drawing.pdf`). The mirrored webcam view is flipped back before saving.
+* Experimental stamp mode that places a finished drawing on the screen as a 3D layer you can move, rotate and scale.
 
----
-
-## Tech Stack
+## Tech stack
 
 | Purpose | Technology |
 |---|---|
-| Hand tracking | [MediaPipe Hands](https://developers.google.com/mediapipe) (21 hand landmarks, 1 hand, 0.65 detection/tracking confidence) |
-| Camera feed | MediaPipe Camera Utils |
-| Rendering | HTML5 Canvas (drawing layer + overlay layer) |
+| Hand tracking | [MediaPipe Hands](https://developers.google.com/mediapipe) |
+| Camera input | MediaPipe Camera Utils |
+| Drawing | HTML5 Canvas (one drawing layer and one overlay layer) |
 | PDF export | jsPDF |
-| UI | Vanilla JavaScript, HTML, CSS |
+| UI | HTML, CSS, JavaScript |
 
----
+## How it works
 
-## How It Works
+1. MediaPipe Hands returns 21 landmarks for one hand on every frame.
+2. A finger counts as extended when its tip is farther from the wrist than its middle joint.
+3. The distance between the thumb tip and index tip decides whether you are pinching.
+4. The fingertip position is mapped from camera space to the canvas and to the page, so the same cursor can draw and press buttons.
+5. Rectangles and circles are previewed live by restoring a saved copy of the canvas on each frame until you release the pinch.
 
-1. The webcam feed goes to MediaPipe Hands, which returns 21 landmarks per frame.
-2. A finger counts as "extended" if its tip is farther from the wrist than its middle joint (PIP).
-3. The distance between the thumb tip and index tip is used to detect a **pinch** (pen down).
-4. The index-finger position is mapped from camera coordinates to canvas and screen coordinates, so the same cursor can both draw and press toolbar buttons.
-5. Shapes (rectangle and circle) are previewed live by restoring a canvas snapshot on every frame until you release the pinch.
+## Running locally
 
----
-
-## Getting Started
-
-The camera only works on `localhost` or HTTPS, so serve the folder instead of opening the file directly:
+Browsers only allow camera access on localhost or HTTPS, so run a small local server instead of opening the file directly.
 
 ```bash
 git clone https://github.com/ananya411-robinson/Air-Drawing-.git
@@ -51,34 +40,21 @@ cd Air-Drawing-/scible
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 in Chrome and allow camera access.
+Open http://localhost:8000 in Chrome and allow camera access. It works best in good light with one hand in view, about half a metre to a metre from the camera.
 
-**Tips:** use good lighting, keep one hand in frame, and stay about 0.5–1 m from the camera.
-
----
-
-## Project Structure
+## Files
 
 ```
-Air-Drawing-/
-└── scible/
-    ├── index.html   # Toolbar, video and canvas layers, library imports
-    ├── script.js    # Hand tracking, gesture logic, drawing tools, PDF export
-    └── style.css
+scible/
+├── index.html    toolbar, video and canvas layers
+├── script.js     hand tracking, gestures, tools, PDF export
+└── style.css
 ```
 
----
+## Planned
 
-## Roadmap
-
-- [ ] Undo / redo
-- [ ] Gesture shortcuts (e.g. open palm to clear)
-- [ ] Two-hand support
-- [ ] Export as PNG
-- [ ] Hosted live demo
-
----
-
-## Author
-
-[ananya411-robinson](https://github.com/ananya411-robinson)
+* Undo and redo
+* Gesture shortcuts, for example open palm to clear
+* Two hand support
+* PNG export
+* Hosted demo
