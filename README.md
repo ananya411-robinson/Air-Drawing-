@@ -35,8 +35,8 @@ Draw on the screen using only your index finger and a webcam. I built this for p
 Browsers only allow camera access on localhost or HTTPS, so run a small local server instead of opening the file directly.
 
 ```bash
-git clone https://github.com/ananya411-robinson/Air-Drawing-.git
-cd Air-Drawing-/scible
+git clone https://github.com/ananya411-robinson/air-draw.git
+cd air-draw/app
 python3 -m http.server 8000
 ```
 
@@ -45,7 +45,7 @@ Open http://localhost:8000 in Chrome and allow camera access. It works best in g
 ## Files
 
 ```
-scible/
+app/
 ├── index.html    toolbar, video and canvas layers
 ├── script.js     hand tracking, gestures, tools, PDF export
 └── style.css
